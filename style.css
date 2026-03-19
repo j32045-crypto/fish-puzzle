@@ -1,0 +1,110 @@
+:root {
+    --bg-color: #e0f7fa;
+    --primary: #4fc3f7;
+    --accent: #ffb74d;
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.game-container {
+    display: flex;
+    width: 900px;
+    height: 600px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+/* 左側欄 */
+.sidebar {
+    width: 280px;
+    padding: 20px;
+    background: #f8fdff;
+    border-right: 2px solid #e1f5fe;
+    display: flex;
+    flex-direction: column;
+}
+
+.difficulty-options button {
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 10px;
+    border: 1px solid var(--primary);
+    background: white;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: 0.3s;
+}
+
+.difficulty-options button:hover {
+    background: var(--primary);
+    color: white;
+}
+
+.image-picker {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.thumb {
+    width: 100%;
+    border-radius: 5px;
+    cursor: pointer;
+    opacity: 0.6;
+    border: 3px solid transparent;
+}
+
+.thumb.active {
+    opacity: 1;
+    border-color: var(--accent);
+}
+
+#start-btn {
+    margin-top: auto;
+    padding: 15px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 1.1em;
+    cursor: pointer;
+}
+
+/* 右側拼圖板 */
+.puzzle-board-container {
+    flex-grow: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #fff;
+}
+
+#puzzle-board {
+    display: grid;
+    gap: 2px;
+    width: 450px;
+    height: 450px;
+    border: 5px solid #eee;
+    background: #f0f0f0;
+    position: relative;
+}
+
+.puzzle-piece {
+    background-size: 450px 450px;
+    cursor: pointer;
+    transition: transform 0.1s;
+}
+
+.puzzle-piece:active {
+    transform: scale(0.95);
+}

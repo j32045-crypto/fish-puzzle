@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>水族拼圖遊戲 - 最終音效強化版</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #e0f7fa 0%, #80deea 100%);
+            --sidebar-bg: rgba(255, 255, 255, 0.8);
+            --accent: #ff8a65;
+            --primary: #0288d1;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Microsoft JhengHei", sans-serif;
+            background: var(--bg-gradient);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .game-wrapper {
+            display: flex;
+            width: 95vw;
+            max-width: 1000px;
+            height: 650px;
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(15px);
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            border: 1px solid rgba(255,255,255,0.5);
+            position: relative;
+        }
+
+        .sidebar {
+            width: 300px;
+            padding: 25px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            border-radius: 24px 0 0 24px;
+        }
+
+        h2, h3 { color: var(--primary); margin-top: 0; }
+        .section { margin-bottom: 20px; }
+
+        .grid-select { display: flex; gap: 10px; }
+        .grid-btn {
+            flex: 1; padding: 10px; border: 2px solid var(--primary);
+            background: transparent; color: var(--primary);
+            border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s;
+        }
+        .grid-btn.active { background: var(--primary); color: white; }
+
+        .img-list {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+            max-height: 250px; overflow-y: auto; padding-right: 5px;
+        }
+        .thumb {
+            width: 100%; aspect-ratio: 16/9; object-fit: cover;
+            border-radius: 8px; cursor: pointer; border: 3px solid transparent; transition: 0.2s;
+        }
+        .thumb.active { border-color: var(--accent); transform: scale(1.05); }
+
+        #start-btn {
+            margin-top: auto; padding: 15px; background: var(--accent);
+            color: white; border: none; border-radius: 12px;
+            font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: 0.3s;
+        }
+
+        .puzzle-area {
+            flex: 1; display: flex; justify-content: center; align-items: center;
+        }
+        #puzzle-board {
+            width: 480px; height: 480px; background: rgba(255,255,255,0.5);
+            border: 8px solid white; border-radius: 12px;
+            display: grid; gap: 2px;
+        }
+        .piece {
+            background-size: 480px 480px; cursor: pointer;
+            transition: transform 0.1s; border-radius: 4px;
+        }
+        .piece.selected { outline: 4px solid var(--accent); z-index: 10; transform: scale(1.02); }
+
+        /* 勝利遮罩 */
+        #win-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.75); display: none; 
+            flex-direction: column; justify-content: center; align-items: center;
+            border-radius: 24px; z-index: 100; backdrop-filter: blur(8px);
+        }
+        #win-message {
+            color: #fff; font-size: 4rem; font-weight: 900;
+            text-shadow: 0 0 20px #00e5ff; margin-bottom: 30px;
+            animation: bounce 0.8s infinite alternate;
+        }
+        .retry-btn {
+            padding: 15px 50px; background: #ff8a65; color: #fff;
+            border: none; border-radius: 50px; font-size: 1.5rem; cursor: pointer;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-20px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-wrapper">
+        <div id="win-overlay">
+            <div id="win-message">恭喜你闖關成功！</div>
+            <button class="retry-btn" onclick="closeWinOverlay()">再玩一次</button>
+        </div>
+
+        <aside class="sidebar">
+            <h2>水族拼圖</h2>
+            <div class="section">
+                <h3>1. 選擇格式</h3>
+                <div class="grid-select">
+                    <button class="grid-btn" onclick="changeGrid(2, this)">2x2</button>
+                    <button class="grid-btn active" onclick="changeGrid(3, this)">3x3</button>
+                    <button class="grid-btn" onclick="changeGrid(4, this)">4x4</button>
+                </div>
+            </div>
+            <div class="section">
+                <h3>2. 選擇照片</h3>
+                <div class="img-list">
+                    <img src="01.jpg" class="thumb active" onclick="changeImg('01.jpg', this)">
+                    <img src="02.jpg" class="thumb" onclick="changeImg('02.jpg', this)">
+                    <img src="04.jpg" class="thumb" onclick="changeImg('04.jpg', this)">
+                    <img src="05.jpg" class="thumb" onclick="changeImg('05.jpg', this)">
+                </div>
+            </div>
+            <button id="start-btn" onclick="initGame()">開始挑戰</button>
+        </aside>
+
+        <main class="puzzle-area">
+            <div id="puzzle-board">
+                <div style="color:var(--primary)">請點擊開始挑戰</div>
+            </div>
+        </main>
+    </div>
+
+    <audio id="sfx-click" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3"></audio>
+    <audio id="sfx-swap" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3"></audio>
+    <audio id="sfx-win" src="Crowd cheering.mp3"></audio>
+
+    <script>
+        let gridSize = 3;
+        let currentImg = '01.jpg';
+        let firstPiece = null;
+
+        function playSound(id) {
+            const sound = document.getElementById(id);
+            sound.currentTime = 0;
+            sound.play();
+        }
+
+        function changeGrid(size, btn) {
+            gridSize = size;
+            document.querySelectorAll('.grid-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            playSound('sfx-click');
+        }
+
+        function changeImg(src, img) {
+            currentImg = src;
+            document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
+            img.classList.add('active');
+            playSound('sfx-click');
+        }
+
+        function initGame() {
+            document.getElementById('win-overlay').style.display = 'none';
+            const board = document.getElementById('puzzle-board');
+            board.innerHTML = '';
+            board.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+            
+            let positions = [];
+            for (let i = 0; i < gridSize * gridSize; i++) positions.push(i);
+            positions.sort(() => Math.random() - 0.5);
+
+            positions.forEach((pos, index) => {
+                const piece = document.createElement('div');
+                piece.className = 'piece';
+                piece.dataset.origin = pos;
+                const row = Math.floor(pos / gridSize);
+                const col = pos % gridSize;
+                const percent = 100 / (gridSize - 1);
+                piece.style.backgroundImage = `url(${currentImg})`;
+                piece.style.backgroundPosition = `${col * percent}% ${row * percent}%`;
+                piece.onclick = () => handleSwap(piece);
+                board.appendChild(piece);
+            });
+            playSound('sfx-click');
+        }
+
+        function handleSwap(piece) {
+            if (!firstPiece) {
+                // 選取第一塊
+                firstPiece = piece;
+                piece.classList.add('selected');
+                playSound('sfx-click');
+            } else {
+                if (firstPiece === piece) {
+                    // 取消選取
+                    piece.classList.remove('selected');
+                    firstPiece = null;
+                    playSound('sfx-click');
+                    return;
+                }
+                // 執行交換
+                const tempOrigin = firstPiece.dataset.origin;
+                const tempBGPos = firstPiece.style.backgroundPosition;
+                firstPiece.dataset.origin = piece.dataset.origin;
+                firstPiece.style.backgroundPosition = piece.style.backgroundPosition;
+                piece.dataset.origin = tempOrigin;
+                piece.style.backgroundPosition = tempBGPos;
+                
+                firstPiece.classList.remove('selected');
+                firstPiece = null;
+                
+                playSound('sfx-swap'); // 播放交換音效
+                checkWin();
+            }
+        }
+
+        function checkWin() {
+            const pieces = document.querySelectorAll('.piece');
+            let isWin = true;
+            pieces.forEach((p, index) => {
+                if (parseInt(p.dataset.origin) !== index) isWin = false;
+            });
+
+            if (isWin) {
+                setTimeout(() => {
+                    playSound('sfx-win');
+                    document.getElementById('win-overlay').style.display = 'flex';
+                }, 400);
+            }
+        }
+
+        function closeWinOverlay() {
+            document.getElementById('win-overlay').style.display = 'none';
+            initGame();
+        }
+    </script>
+</body>
+</html>
